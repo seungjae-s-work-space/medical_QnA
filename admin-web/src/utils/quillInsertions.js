@@ -1,4 +1,5 @@
 import { Quill } from 'react-quill';
+import { SQUARE_BRACKET_PAIR } from './editorSymbols';
 import { runWithPreservedScroll } from './quillScrollGuard';
 
 const BlockEmbed = Quill.import('blots/block/embed');
@@ -46,7 +47,13 @@ export function insertEditorSymbol(quill, range, symbol, scrollElement) {
   ['bold', 'italic', 'underline', 'strike', 'size', 'color', 'background', 'link'].forEach((key) => {
     if (formats[key] !== undefined && !Array.isArray(formats[key])) inlineFormats[key] = formats[key];
   });
-  const change = new Delta().retain(selection.index).delete(selection.length).insert(symbol, inlineFormats);
+  const change = new Delta().retain(selection.index);
+  if (symbol === SQUARE_BRACKET_PAIR) {
+    change.insert('[', inlineFormats).retain(selection.length).insert(']', inlineFormats);
+    const caret = selection.index + (selection.length ? selection.length + 2 : 1);
+    return applyInsertion(quill, change, caret, scrollElement);
+  }
+  change.delete(selection.length).insert(symbol, inlineFormats);
   return applyInsertion(quill, change, selection.index + symbol.length, scrollElement);
 }
 

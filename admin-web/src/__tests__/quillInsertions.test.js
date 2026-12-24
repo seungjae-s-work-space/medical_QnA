@@ -1,4 +1,5 @@
 import Quill from 'quill';
+import { editorSymbolGroups } from '../utils/editorSymbols';
 import { insertEditorSymbol, insertEditorDivider } from '../utils/quillInsertions';
 
 let host;
@@ -27,6 +28,37 @@ test('symbol replaces the selection, retains inline formatting, and undoes as on
   expect(quill.getText()).toBe('before SELECT after\n');
   quill.history.redo();
   expect(quill.getText()).toBe('before ± after\n');
+});
+
+test('general symbols offer square brackets together and individually', () => {
+  const general = editorSymbolGroups.find(({ label }) => label === '일반');
+  expect(general.symbols.map(([symbol]) => symbol)).toEqual(expect.arrayContaining(['[ ]', '[', ']']));
+});
+
+test('empty brackets place the caret inside for immediate typing', () => {
+  quill.setText('앞뒤');
+  const caret = insertEditorSymbol(quill, { index: 1, length: 0 }, '[ ]', host);
+  expect(quill.getText()).toBe('앞[]뒤\n');
+  expect(caret).toEqual({ index: 2, length: 0 });
+  expect(quill.getSelection()).toMatchObject(caret);
+  quill.insertText(caret.index, '난임 해법', 'user');
+  expect(quill.getText()).toBe('앞[난임 해법]뒤\n');
+});
+
+test('brackets wrap a formatted selection without replacing it and undo in one step', () => {
+  quill.setText('앞 난임 해법 뒤');
+  quill.formatText(2, 2, 'bold', true);
+  quill.history.clear();
+  const caret = insertEditorSymbol(quill, { index: 2, length: 5 }, '[ ]', host);
+  expect(quill.getText()).toBe('앞 [난임 해법] 뒤\n');
+  expect(quill.getFormat(3, 2).bold).toBe(true);
+  expect(quill.getFormat(6, 2).bold).toBeUndefined();
+  expect(caret).toEqual({ index: 9, length: 0 });
+  expect(quill.getSelection()).toMatchObject(caret);
+  quill.history.undo();
+  expect(quill.getText()).toBe('앞 난임 해법 뒤\n');
+  quill.history.redo();
+  expect(quill.getText()).toBe('앞 [난임 해법] 뒤\n');
 });
 
 test.each([

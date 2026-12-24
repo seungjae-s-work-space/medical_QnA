@@ -1,3 +1,5 @@
+export const SQUARE_BRACKET_PAIR = '[ ]';
+
 export const editorSymbolGroups = [
   {
     label: '일반',
@@ -8,6 +10,7 @@ export const editorSymbolGroups = [
       ['☆', '빈 별'], ['★', '채운 별'], ['◇', '빈 마름모'], ['◆', '채운 마름모'],
       ['©', '저작권'], ['®', '등록 상표'], ['™', '상표'], ['§', '절 표시'],
       ['†', '단검 표시'], ['‡', '이중 단검 표시'], ['…', '말줄임표'], ['—', '긴 줄표'],
+      [SQUARE_BRACKET_PAIR, '대괄호 한 쌍'], ['[', '여는 대괄호'], [']', '닫는 대괄호'],
     ],
   },
   {
