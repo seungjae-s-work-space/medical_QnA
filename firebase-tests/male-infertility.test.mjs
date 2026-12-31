@@ -76,11 +76,36 @@ test('members can only increment published article views by exactly one', async 
   await assertFails(updateDoc(articleRef(env.unauthenticatedContext()), { viewCount: increment(1) }));
 });
 
+test('pregnancy journey separates public reading, admin edits and server-only view counts', async () => {
+  const admin = env.authenticatedContext('admin', { admin: true });
+  const member = env.authenticatedContext('member');
+  const guest = env.unauthenticatedContext();
+  const board = context => collection(database(context), 'pregnancy_journey');
+  const story = context => doc(board(context), 'story');
+  await assertSucceeds(setDoc(story(admin), article(false)));
+  await assertSucceeds(getDoc(story(admin)));
+  for (const reader of [member, guest]) {
+    await assertFails(getDoc(story(reader)));
+    await assertFails(setDoc(doc(board(reader), 'new'), article()));
+    await assertFails(getDocs(board(reader)));
+  }
+  await assertSucceeds(updateDoc(story(admin), { title: '임신을 준비하며', isPublished: true }));
+  for (const reader of [member, guest]) {
+    const page = await assertSucceeds(getDocs(query(board(reader), where('isPublished', '==', true), orderBy('createdAt', 'desc'), limit(5))));
+    assert.deepEqual(page.docs.map(item => item.id), ['story']);
+    await assertSucceeds(getDoc(story(reader)));
+    await assertFails(updateDoc(story(reader), { title: '변조' }));
+    await assertFails(updateDoc(story(reader), { viewCount: increment(1) }));
+    await assertFails(deleteDoc(story(reader)));
+  }
+  await assertSucceeds(deleteDoc(story(admin)));
+});
+
 test('images and thumbnails accept admin JPEG/PNG uploads, reject member uploads, oversized files and SVG', async () => {
   const admin = env.authenticatedContext('admin', { admin: true });
   const member = env.authenticatedContext('member');
   const guest = env.unauthenticatedContext();
-  for (const folder of ['male_infertility_images', 'male_infertility_thumbnails']) {
+  for (const folder of ['male_infertility_images', 'male_infertility_thumbnails', 'pregnancy_journey_images', 'pregnancy_journey_thumbnails']) {
     for (const type of ['jpeg', 'png']) {
       const path = `${folder}/test.${type}`;
       const imageRef = ref(bucket(admin), path);

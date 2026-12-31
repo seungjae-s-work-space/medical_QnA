@@ -119,9 +119,14 @@ function getRouteMetadata(pathname, isAdmin, isLoggedIn) {
       description: '난임, 임신 준비, 의료 분야의 최신 소식을 확인할 수 있습니다.',
       shouldIndex: true,
     },
-    '/male-infertility': {
+    [ARTICLE_SECTIONS.maleInfertility.path]: {
       title: `남성난임 | ${SITE_NAME}`,
       description: '남성난임과 임신 준비에 관한 정보를 확인할 수 있습니다.',
+      shouldIndex: true,
+    },
+    [ARTICLE_SECTIONS.pregnancyJourney.path]: {
+      title: `${ARTICLE_SECTIONS.pregnancyJourney.title} | ${SITE_NAME}`,
+      description: ARTICLE_SECTIONS.pregnancyJourney.description,
       shouldIndex: true,
     },
     '/notice': {
@@ -276,18 +281,17 @@ function RoutedAppContent() {
             </Layout>
           }
         />
-        <Route
-          path="/male-infertility"
-          element={
-            <Layout>
-              <EncyclopediaManager
-                key="male-infertility"
-                section={ARTICLE_SECTIONS.maleInfertility}
-                readOnly={!isAdmin}
-              />
-            </Layout>
-          }
-        />
+        {[ARTICLE_SECTIONS.maleInfertility, ARTICLE_SECTIONS.pregnancyJourney].map(section => (
+          <Route
+            key={section.path}
+            path={section.path}
+            element={
+              <Layout>
+                <EncyclopediaManager key={section.collection} section={section} readOnly={!isAdmin} />
+              </Layout>
+            }
+          />
+        ))}
         <Route
           path="/news"
           element={

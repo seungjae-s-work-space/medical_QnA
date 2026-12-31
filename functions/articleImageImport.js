@@ -4,7 +4,7 @@ const {
   createRemoteArticleImageDownloader, normalizeSourceUrl, RemoteImageError, LIMITS, CONTENT_TYPES,
 } = require("./remoteArticleImage");
 
-const SECTIONS = ["news", "encyclopedia", "male_infertility"];
+const SECTIONS = require("./articleSections");
 const VERSION = "1";
 const TOKEN_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu;
 class InvalidStoredImage extends Error {}

@@ -50,6 +50,24 @@ test('shows scoped totals, unknown history, daily series and compact rankings', 
   expect(container.textContent).toContain('집계 전');
 });
 
+test('pregnancy journey follows male infertility and missing historical counts are zero', async () => {
+  getWebArticleStatistics.mockResolvedValueOnce({
+    ...sample,
+    daily: [...sample.daily, { date: '2026-10-11', counts: { pregnancy_journey: 5 } }],
+    topArticles: { ...sample.topArticles, pregnancy_journey: [{ articleId: 'p', section: 'pregnancy_journey', title: '나의 이야기', views: 5 }] },
+  });
+  await render();
+  expect([...container.querySelectorAll('[role="tab"]')].map(el => el.textContent).slice(-2))
+    .toEqual(['남성난임', '난임에서 임신으로']);
+  expect(metric('기간 조회수')).toContain('32');
+  expect(container.textContent).not.toContain('NaN');
+  await click('난임에서 임신으로');
+  expect(metric('기간 조회수')).toContain('5');
+  expect(metric('어제 조회수')).toContain('0');
+  expect(container.textContent).toContain('나의 이야기');
+  expect(getWebArticleStatistics).toHaveBeenCalledTimes(1);
+});
+
 test('category selection filters metrics/rankings without additional reads; periods refetch', async () => {
   await render(); await click('난임백과');
   expect(metric('오늘 조회수')).toContain('7');

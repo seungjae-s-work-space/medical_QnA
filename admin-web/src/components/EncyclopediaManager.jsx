@@ -30,6 +30,7 @@ import ArticleSearch from './ArticleSearch';
 import RemoveRedEyeRoundedIcon from '@mui/icons-material/RemoveRedEyeRounded';
 import AutoStoriesRoundedIcon from '@mui/icons-material/AutoStoriesRounded';
 import MaleRoundedIcon from '@mui/icons-material/MaleRounded';
+import SpaRoundedIcon from '@mui/icons-material/SpaRounded';
 import CheckCircleRoundedIcon from '@mui/icons-material/CheckCircleRounded';
 import ChevronLeftRoundedIcon from '@mui/icons-material/ChevronLeftRounded';
 import ChevronRightRoundedIcon from '@mui/icons-material/ChevronRightRounded';
@@ -148,7 +149,10 @@ const QUERY_PAGE_SIZE = ITEMS_PER_PAGE;
 
 function EncyclopediaManager({ readOnly = false, section = ARTICLE_SECTIONS.encyclopedia }) {
   const collectionName = section.collection;
-  const SectionIcon = section === ARTICLE_SECTIONS.maleInfertility ? MaleRoundedIcon : AutoStoriesRoundedIcon;
+  const SectionIcon = {
+    [ARTICLE_SECTIONS.maleInfertility.collection]: MaleRoundedIcon,
+    [ARTICLE_SECTIONS.pregnancyJourney.collection]: SpaRoundedIcon,
+  }[collectionName] || AutoStoriesRoundedIcon;
   const [articles, setArticles] = useState([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
@@ -669,8 +673,8 @@ function EncyclopediaManager({ readOnly = false, section = ARTICLE_SECTIONS.ency
     <Box sx={widePageShellSx}>
       {/* Header */}
       <Box sx={pageHeaderSx}>
-        <Box sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between' }}>
-          <Box>
+        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, alignItems: 'flex-start', justifyContent: 'space-between' }}>
+          <Box sx={{ wordBreak: 'keep-all' }}>
             <Typography variant="h4" sx={{ color: colors.textPrimary, mb: 1 }}>
               {readOnly ? section.title : `${section.title} 관리`}
             </Typography>
@@ -683,7 +687,7 @@ function EncyclopediaManager({ readOnly = false, section = ARTICLE_SECTIONS.ency
               variant="contained"
               startIcon={<AddRoundedIcon />}
               onClick={() => handleOpenDialog()}
-              sx={{ px: 3 }}
+              sx={{ px: 3, flexShrink: 0 }}
             >
               새 글 작성
             </Button>

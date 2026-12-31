@@ -110,6 +110,12 @@ service cloud.firestore {
                         request.resource.data.viewCount == resource.data.viewCount + 1);
     }
 
+    // 난임에서 임신으로: 조회수는 집계 함수에서만 증가
+    match /pregnancy_journey/{articleId} {
+      allow read: if resource.data.isPublished == true || isAdmin();
+      allow write: if isAdmin();
+    }
+
     // notices 컬렉션 (공지사항)
     match /notices/{noticeId} {
       // 읽기: 공개된 글은 모두(비로그인 포함), 비공개 글은 관리자만

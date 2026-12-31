@@ -84,7 +84,7 @@ test('title search covers the complete board, paginates and returns only titles'
   assert.equal(f.metrics.downloads, downloads, 'unchanged catalogs are cached by generation');
 });
 
-for (const section of ['news', 'encyclopedia', 'male_infertility', 'videos']) {
+for (const section of ['news', 'encyclopedia', 'male_infertility', 'pregnancy_journey', 'videos']) {
   test(`${section} matches normalized titles only, excluding body and description matches even for admins`, async () => {
     const body = { content: '<p>IVF 난임 본문전용</p>', description: 'IVF 난임 본문전용' };
     const f = fixture({

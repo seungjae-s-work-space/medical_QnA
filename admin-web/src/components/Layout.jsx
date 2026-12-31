@@ -26,6 +26,7 @@ import ChatBubbleOutlineRoundedIcon from '@mui/icons-material/ChatBubbleOutlineR
 import AutoStoriesRoundedIcon from '@mui/icons-material/AutoStoriesRounded';
 import ArticleRoundedIcon from '@mui/icons-material/ArticleRounded';
 import MaleRoundedIcon from '@mui/icons-material/MaleRounded';
+import SpaRoundedIcon from '@mui/icons-material/SpaRounded';
 import CampaignRoundedIcon from '@mui/icons-material/CampaignRounded';
 import YouTubeIcon from '@mui/icons-material/YouTube';
 import PeopleAltRoundedIcon from '@mui/icons-material/PeopleAltRounded';
@@ -36,6 +37,7 @@ import LoginRoundedIcon from '@mui/icons-material/LoginRounded';
 import { colors } from '../theme';
 import MembershipRequiredDialog from './MembershipRequiredDialog';
 import { shouldShowMembershipPrompt } from '../utils/membershipAccess';
+import { ARTICLE_SECTIONS } from '../utils/articleSections';
 
 const DRAWER_WIDTH = 280;
 
@@ -141,10 +143,18 @@ function Layout({ children }) {
         visible: true, // 모든 사용자
       },
       {
-        path: '/male-infertility',
-        label: '남성난임',
+        path: ARTICLE_SECTIONS.maleInfertility.path,
+        label: ARTICLE_SECTIONS.maleInfertility.title,
         icon: <MaleRoundedIcon />,
         description: isAdmin ? '남성난임 콘텐츠 관리' : '남성난임 정보 보기',
+        badge: 0,
+        visible: true,
+      },
+      {
+        path: ARTICLE_SECTIONS.pregnancyJourney.path,
+        label: ARTICLE_SECTIONS.pregnancyJourney.title,
+        icon: <SpaRoundedIcon />,
+        description: isAdmin ? '임신 이야기 관리' : '경험과 희망의 이야기',
         badge: 0,
         visible: true,
       },

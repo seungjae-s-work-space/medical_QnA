@@ -97,7 +97,7 @@ for (const section of ['videos', 'users', '../news', '', null, 0]) {
   });
 }
 
-for (const section of ['news', 'encyclopedia', 'male_infertility']) {
+for (const section of ['news', 'encyclopedia', 'male_infertility', 'pregnancy_journey']) {
   test(`stores ${section} images by normalized source hash and reuses across fresh instances`, async () => {
     const f = fixture();
     const sourceUrl = 'HTTPS://IMAGES.EXAMPLE:443/a/../photo.png?secret=never-expose#fragment';

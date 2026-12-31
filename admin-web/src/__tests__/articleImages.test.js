@@ -47,7 +47,7 @@ test('no-image content needs no callable or upload', async () => {
   expect(uploadBytes).not.toHaveBeenCalled();
 });
 
-test.each(['news', 'encyclopedia', 'male_infertility'])('%s imports a source once and remaps selected thumbnail', async section => {
+test.each(['news', 'encyclopedia', 'male_infertility', 'pregnancy_journey'])('%s imports a source once and remaps selected thumbnail', async section => {
   const onProgress = jest.fn();
   const result = await prepare({
     section,

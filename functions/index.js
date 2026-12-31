@@ -32,6 +32,7 @@ const statisticsOptions = {
   cors: ['https://agisungong.net', 'https://www.agisungong.net', /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/],
 };
 exports.recordWebArticleView = onCall(statisticsOptions, request => webArticleStatistics.record(request));
+exports.recordAppArticleView = onCall(statisticsOptions, request => webArticleStatistics.record(request));
 exports.getWebArticleStatistics = onCall(
   { ...statisticsOptions, maxInstances: 1, concurrency: 1, memory: '512MiB' },
   request => webArticleStatistics.report(request),
@@ -67,6 +68,7 @@ for (const [name, section] of [
   ["syncNewsSearchIndex", "news"],
   ["syncEncyclopediaSearchIndex", "encyclopedia"],
   ["syncMaleInfertilitySearchIndex", "male_infertility"],
+  ["syncPregnancyJourneySearchIndex", "pregnancy_journey"],
   ["syncVideoSearchIndex", "videos"],
 ]) {
   exports[name] = onDocumentWritten(

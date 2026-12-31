@@ -2,7 +2,7 @@ const { createHash } = require('node:crypto');
 const { isIP } = require('node:net');
 const { HttpsError } = require('firebase-functions/v2/https');
 
-const SECTIONS = ['news', 'encyclopedia', 'male_infertility'];
+const SECTIONS = require('./articleSections');
 const DAY = 86400000;
 const MAX_BUCKET_ARTICLES = 256;
 const MAX_REPORT_DOCUMENTS = 512;

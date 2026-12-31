@@ -1,6 +1,10 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { randomUUID, createHash } = require('node:crypto');
+const { readFileSync } = require('node:fs');
+const { createRequire } = require('node:module');
+const { join } = require('node:path');
+const { runInNewContext } = require('node:vm');
 const { createWebArticleStatistics, koreanDate } = require('../webArticleStatistics');
 
 // Transactions stage writes, so failures never leave a partially counted view.
@@ -51,6 +55,54 @@ function fixture() {
   });
   return { records, reads, service, request, advance: (ms) => { time += ms; } };
 }
+
+function registeredCallables(service) {
+  const filename = join(__dirname, '../index.js');
+  const realRequire = createRequire(filename);
+  const exports = {};
+  runInNewContext(readFileSync(filename, 'utf8'), {
+    exports,
+    require: (name) => {
+      if (name === 'firebase-admin/app') return { initializeApp() {} };
+      if (name.startsWith('firebase-admin/')) return {
+        getFirestore: () => ({}), getAuth: () => ({}),
+        getMessaging: () => ({}), getStorage: () => ({}),
+      };
+      if (name === './webArticleStatistics') return { createWebArticleStatistics: () => service };
+      return realRequire(name);
+    },
+  }, { filename });
+  return exports;
+}
+
+test('registered app and web callables share atomic counts, deduplication and the admin-only report', async () => {
+  const f = fixture();
+  const api = registeredCallables(f.service);
+  assert.equal(typeof api.recordAppArticleView?.run, 'function');
+  assert.equal(typeof api.syncPregnancyJourneySearchIndex?.run, 'function');
+  f.records.set('pregnancy_journey/a', { title: '임신을 준비하며', isPublished: true });
+  await api.recordWebArticleView.run(f.request());
+  for (const section of ['news', 'encyclopedia', 'male_infertility', 'pregnancy_journey']) {
+    const guest = f.request(); guest.data.section = section;
+    assert.equal((await api.recordAppArticleView.run(guest)).recorded, true);
+    assert.equal((await api.recordAppArticleView.run(guest)).duplicate, true);
+    assert.equal((await api.recordWebArticleView.run(guest)).duplicate, true);
+    const member = f.request({ auth: { uid: 'member' } }); member.data.section = section;
+    assert.equal((await api.recordAppArticleView.run(member)).recorded, true);
+    const admin = f.request({ auth: { uid: 'admin' } }); admin.data.section = section;
+    assert.equal((await api.recordAppArticleView.run(admin)).recorded, false);
+  }
+  const report = await api.getWebArticleStatistics.run({ auth: { uid: 'admin' }, data: { days: 7 } });
+  assert.deepEqual(report.daily.at(-1).counts, { news: 3, encyclopedia: 2, male_infertility: 2, pregnancy_journey: 2 });
+  assert.equal(report.topArticles.pregnancy_journey[0].title, '임신을 준비하며');
+  assert.equal(f.records.get('pregnancy_journey/a').viewCount, 2);
+  assert.equal(f.records.get('news/a').viewCount, 15);
+  assert.equal(f.records.get('encyclopedia/a').viewCount, 5);
+  assert.equal(f.records.get('male_infertility/a').viewCount, 2);
+  await assert.rejects(api.getWebArticleStatistics.run({ data: { days: 7 } }), { code: 'unauthenticated' });
+  await assert.rejects(api.getWebArticleStatistics.run({ auth: { uid: 'member' } }), { code: 'permission-denied' });
+  assert.equal(api.recordAppArticleView.__endpoint.maxInstances, 3);
+});
 
 test('Korean date switches at 15:00 UTC', () => {
   assert.equal(koreanDate(Date.parse('2026-10-09T14:59:59Z')), '2026-10-09');

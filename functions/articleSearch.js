@@ -2,7 +2,7 @@ const { convert } = require("html-to-text");
 const { FieldPath } = require("firebase-admin/firestore");
 const { HttpsError } = require("firebase-functions/v2/https");
 
-const SECTIONS = ["news", "encyclopedia", "male_infertility", "videos"];
+const SECTIONS = [...require("./articleSections"), "videos"];
 const PAGE_SIZE = 30;
 const MAX_RETRIES = 5;
 

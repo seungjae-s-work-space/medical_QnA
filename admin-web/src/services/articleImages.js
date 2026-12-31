@@ -2,8 +2,8 @@ import { httpsCallable } from 'firebase/functions';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { v4 as uuidv4 } from 'uuid';
 import { auth, functions, storage } from '../firebase';
+import { ARTICLE_COLLECTIONS } from '../utils/articleSections';
 
-const SECTIONS = new Set(['news', 'encyclopedia', 'male_infertility']);
 const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
 const MAX_IMPORTS = 50;
 const inlineUploads = new Map();
@@ -90,7 +90,7 @@ function imageFailure(label, error) {
 export async function prepareArticleImages({
   section, content, selectedImageUrl = null, customThumbnail = null, onProgress,
 }) {
-  if (!SECTIONS.has(section)) throw new Error('지원하지 않는 게시판입니다.');
+  if (!ARTICLE_COLLECTIONS.includes(section)) throw new Error('지원하지 않는 게시판입니다.');
   const doc = new DOMParser().parseFromString(content, 'text/html');
   const images = Array.from(doc.body.querySelectorAll('img'));
   const sources = new Map();

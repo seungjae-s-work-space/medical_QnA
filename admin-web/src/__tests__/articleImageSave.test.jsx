@@ -52,6 +52,7 @@ const boards = [
   ['news', NewsManager, {}],
   ['encyclopedia', EncyclopediaManager, {}],
   ['male_infertility', EncyclopediaManager, { section: ARTICLE_SECTIONS.maleInfertility }],
+  ['pregnancy_journey', EncyclopediaManager, { section: ARTICLE_SECTIONS.pregnancyJourney }],
 ];
 const original = '<p>원래 본문</p><img src="https://example.org/image.png">';
 const imported = '<p>저장할 본문</p><img src="https://storage.example/image.png">';

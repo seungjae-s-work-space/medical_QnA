@@ -11,6 +11,7 @@ import ChatBubbleOutlineRoundedIcon from '@mui/icons-material/ChatBubbleOutlineR
 import AutoStoriesRoundedIcon from '@mui/icons-material/AutoStoriesRounded';
 import ArticleRoundedIcon from '@mui/icons-material/ArticleRounded';
 import MaleRoundedIcon from '@mui/icons-material/MaleRounded';
+import SpaRoundedIcon from '@mui/icons-material/SpaRounded';
 import CampaignRoundedIcon from '@mui/icons-material/CampaignRounded';
 import YouTubeIcon from '@mui/icons-material/YouTube';
 import FavoriteBorderRoundedIcon from '@mui/icons-material/FavoriteBorderRounded';
@@ -18,6 +19,7 @@ import ArrowForwardRoundedIcon from '@mui/icons-material/ArrowForwardRounded';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { colors } from '../theme';
+import { ARTICLE_SECTIONS } from '../utils/articleSections';
 import PromotionCarousel from './PromotionCarousel';
 import HomeSupportSection from './HomeSupportSection';
 import HomePartnershipSection from './HomePartnershipSection';
@@ -36,10 +38,16 @@ const quickLinks = [
     icon: <AutoStoriesRoundedIcon />,
   },
   {
-    label: '남성난임',
+    label: ARTICLE_SECTIONS.maleInfertility.title,
     description: '남성난임 정보',
-    path: '/male-infertility',
+    path: ARTICLE_SECTIONS.maleInfertility.path,
     icon: <MaleRoundedIcon />,
+  },
+  {
+    label: ARTICLE_SECTIONS.pregnancyJourney.title,
+    description: '경험과 희망의 이야기',
+    path: ARTICLE_SECTIONS.pregnancyJourney.path,
+    icon: <SpaRoundedIcon />,
   },
   {
     label: '공지사항',
@@ -225,7 +233,7 @@ function HomeDashboard() {
             gridTemplateColumns: {
               xs: '1fr',
               sm: 'repeat(2, minmax(0, 1fr))',
-              lg: 'repeat(3, minmax(0, 1fr))',
+              lg: 'repeat(4, minmax(0, 1fr))',
             },
             gap: 1.5,
           }}
@@ -265,6 +273,8 @@ function HomeDashboard() {
               type="button"
               onClick={() => handleQuickLinkClick(item)}
               sx={{
+                gridColumn: item.action === 'membership' ? { sm: 'span 2' } : 'auto',
+                wordBreak: 'keep-all',
                 width: '100%',
                 minHeight: 112,
                 display: 'flex',

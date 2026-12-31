@@ -88,6 +88,19 @@ service firebase.storage {
       allow delete: if isAdmin();
     }
 
+    // 난임에서 임신으로 이미지와 썸네일
+    match /pregnancy_journey_images/{imageId} {
+      allow get: if true;
+      allow create, update: if isAdmin() && isImageUnder(10 * 1024 * 1024);
+      allow delete: if isAdmin();
+    }
+
+    match /pregnancy_journey_thumbnails/{imageId} {
+      allow get: if true;
+      allow create, update: if isAdmin() && isImageUnder(10 * 1024 * 1024);
+      allow delete: if isAdmin();
+    }
+
     // 홈 광고 배너 이미지 (비로그인 홈에도 노출되므로 공개 읽기)
     match /promotion_banners/{imageId} {
       allow read: if true;

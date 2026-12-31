@@ -85,6 +85,20 @@ test('public list reads only published male infertility articles with a page lim
   expect(shouldShowMembershipPrompt('/male-infertility/', true)).toBe(false);
 });
 
+test('pregnancy journey has its own public list, membership prompt and view counter', async () => {
+  getDocs.mockResolvedValueOnce({ docs: [{ id: 'story', data: () => ({ title: '나의 이야기', content: '<p>본문</p>', isPublished: true }) }] });
+  await render({ section: ARTICLE_SECTIONS.pregnancyJourney });
+  expect(container.textContent).toContain('난임에서 임신으로');
+  expect(getDocs).toHaveBeenCalledWith(expect.objectContaining({
+    name: 'pregnancy_journey',
+    constraints: expect.arrayContaining([{ where: ['isPublished', '==', true] }, { limit: 17 }]),
+  }));
+  expect(shouldShowMembershipPrompt('/pregnancy-journey/', false)).toBe(true);
+  expect(shouldShowMembershipPrompt('/pregnancy-journey', true)).toBe(false);
+  await clickText('나의 이야기');
+  expect(recordWebArticleView).toHaveBeenCalledWith('pregnancy_journey', 'story');
+});
+
 test('member views increment only the male infertility collection without displaying the count', async () => {
   auth.currentUser = { uid: 'member' };
   await render();

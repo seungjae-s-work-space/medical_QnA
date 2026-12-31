@@ -6,12 +6,14 @@ import {
 } from '@mui/material';
 import RefreshRoundedIcon from '@mui/icons-material/RefreshRounded';
 import { getWebArticleStatistics } from '../services/webArticleStatisticsService';
+import { ARTICLE_SECTIONS } from '../utils/articleSections';
 import { colors } from '../theme';
 
 const sections = [
   { id: 'news', label: '뉴스', color: '#5B8BA8' },
   { id: 'encyclopedia', label: '난임백과', color: colors.primary },
   { id: 'male_infertility', label: '남성난임', color: colors.secondary },
+  { id: ARTICLE_SECTIONS.pregnancyJourney.collection, label: ARTICLE_SECTIONS.pregnancyJourney.title, color: colors.primaryDark },
 ];
 const number = value => value === null ? '—' : value.toLocaleString('ko-KR', { maximumFractionDigits: 1 });
 const valueFor = (counts, section) => !counts ? null : section === 'all'
@@ -43,7 +45,7 @@ function DailyChart({ rows, section }) {
                     <Box tabIndex={0} aria-label={label} sx={{ height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'end', flexDirection: 'column', outlineOffset: 2 }}>
                       {total === null ? <Typography variant="caption" sx={{ color: colors.textSecondary }}>—</Typography> : (
                         <Box sx={{ display: 'flex', flexDirection: 'column-reverse', width: '72%', maxWidth: 42, height: `${total / ceiling * 100}%`, minHeight: total ? 2 : 0 }}>
-                          {active.map(item => <Box key={item.id} sx={{ height: `${total ? row.counts[item.id] / total * 100 : 0}%`, bgcolor: item.color, flexShrink: 0 }} />)}
+                          {active.map(item => <Box key={item.id} sx={{ height: `${total ? valueFor(row.counts, item.id) / total * 100 : 0}%`, bgcolor: item.color, flexShrink: 0 }} />)}
                         </Box>
                       )}
                     </Box>
@@ -101,7 +103,7 @@ export default function WebArticleStatistics() {
     ['일평균 조회수', tracked.length ? total / tracked.length : null],
   ];
   const ranking = data?.topArticles[section] || [];
-  const totals = sections.map(item => ({ ...item, views: tracked.reduce((sum, row) => sum + row.counts[item.id], 0) }));
+  const totals = sections.map(item => ({ ...item, views: tracked.reduce((sum, row) => sum + valueFor(row.counts, item.id), 0) }));
   const allTotal = totals.reduce((sum, item) => sum + item.views, 0);
 
   return (
@@ -157,8 +159,8 @@ export default function WebArticleStatistics() {
           <Box component="section" sx={sectionSx}>
             <Typography component="h2" sx={titleSx}>게시판별 조회수</Typography>
             <Stack spacing={2}>
-              {totals.map(item => <Box key={item.id} sx={{ display: 'grid', gridTemplateColumns: '72px minmax(0, 1fr) 76px', alignItems: 'center', gap: 2 }}>
-                <Typography variant="body2">{item.label}</Typography>
+              {totals.map(item => <Box key={item.id} sx={{ display: 'grid', gridTemplateColumns: '116px minmax(0, 1fr) 76px', alignItems: 'center', gap: { xs: 1, sm: 2 } }}>
+                <Typography variant="body2" sx={{ wordBreak: 'keep-all' }}>{item.label}</Typography>
                 <Box sx={{ bgcolor: colors.background, height: 8 }}><Box sx={{ width: `${allTotal ? item.views / allTotal * 100 : 0}%`, height: '100%', bgcolor: item.color }} /></Box>
                 <Typography variant="body2" align="right" sx={{ fontVariantNumeric: 'tabular-nums' }}>{number(item.views)}회</Typography>
               </Box>)}

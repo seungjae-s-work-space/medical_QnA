@@ -45,6 +45,7 @@ const lists = [
   ['news', NewsManager, {}],
   ['encyclopedia', EncyclopediaManager, {}],
   ['male_infertility', EncyclopediaManager, { section: ARTICLE_SECTIONS.maleInfertility }],
+  ['pregnancy_journey', EncyclopediaManager, { section: ARTICLE_SECTIONS.pregnancyJourney }],
 ];
 const page = (start) => ({
   docs: Array.from({ length: 17 }, (_, index) => ({

@@ -26,13 +26,13 @@ test('details use fresh reads and reject removed or unpublished public results',
   await expect(readSearchArticle('encyclopedia', 'hidden')).rejects.toThrow('비공개');
 });
 
-test('live detail returns full source; draft access still goes through Firestore rules', async () => {
+test.each(['male_infertility', 'pregnancy_journey'])('%s live detail returns full source; draft access still goes through Firestore rules', async section => {
   const data = { content: '<p>full text</p>', isPublished: false, title: 'draft' };
   getDocFromServer.mockResolvedValueOnce({ id: 'draft', exists: () => true, data: () => data });
-  expect(await readSearchArticle('male_infertility', 'draft', true)).toEqual({ ...data, id: 'draft' });
-  expect(getDocFromServer).toHaveBeenCalledWith({ section: 'male_infertility', id: 'draft' });
+  expect(await readSearchArticle(section, 'draft', true)).toEqual({ ...data, id: 'draft' });
+  expect(getDocFromServer).toHaveBeenCalledWith({ section, id: 'draft' });
   getDocFromServer.mockRejectedValueOnce(new Error('permission-denied'));
-  await expect(readSearchArticle('male_infertility', 'draft', true)).rejects.toThrow('permission-denied');
+  await expect(readSearchArticle(section, 'draft', true)).rejects.toThrow('permission-denied');
 });
 
 test('unexpected collections are never read', async () => {
