@@ -64,15 +64,16 @@ exports.importArticleImage = onCall(
   },
 );
 
-for (const [name, section] of [
+for (const [name, section, retry = true] of [
   ["syncNewsSearchIndex", "news"],
   ["syncEncyclopediaSearchIndex", "encyclopedia"],
   ["syncMaleInfertilitySearchIndex", "male_infertility"],
-  ["syncPregnancyJourneySearchIndex", "pregnancy_journey"],
+  // Keep in-process write-conflict retries without enabling multi-day event retries.
+  ["syncPregnancyJourneySearchIndex", "pregnancy_journey", false],
   ["syncVideoSearchIndex", "videos"],
 ]) {
   exports[name] = onDocumentWritten(
-    { document: `${section}/{articleId}`, retry: true, maxInstances: 2, timeoutSeconds: 120 },
+    { document: `${section}/{articleId}`, retry, maxInstances: 2, timeoutSeconds: 120 },
     (event) => getArticleSearch().sync(section, event.params.articleId,
       event.data?.before.exists ? event.data.before.data() : null,
       event.data?.after.exists ? event.data.after.data() : null),
